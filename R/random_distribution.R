@@ -26,7 +26,9 @@ distribution_repeater <- function(
     FUN.VALUE = numeric(number_of_events)
   )
 
-  if (number_of_events == 1) t(repl) else repl %>%
+  repl_mat <- if (number_of_events == 1) t(repl) else repl
+
+  repl_mat %>%
     as.data.frame() %>%
     cbind(eventID = seq_len(number_of_events)) %>%
     stats::setNames(c(seq_repeatings, "eventID")) %>%
@@ -51,9 +53,9 @@ distribution_repeater <- function(
 default_min <- function(org_min, org_max, new_min, f = c)
 {
   ifelse(
-    org_min > 0 && org_max > 1, 
-    f(org_min), 
-    ifelse(org_min == 0 && org_max < 1, f(0.01 * org_max), f(new_min))
+    org_min > 0,
+    f(org_min),
+    ifelse(org_min == 0 & org_max > 0 & org_max < 1, f(0.01 * org_max), f(new_min))
   )
 }
 
@@ -153,7 +155,7 @@ create_random_distribution <- function(
   log10_sdev = abs((log10_max - log10_mean) / get_percentile(percent_within_minmax)),
   mean = (default_min(min, max, min_zero) + default_max(max, 10*min_zero)) / 2,
   sdev = abs((default_max(max, 10*min_zero) - mean) / get_percentile(percent_within_minmax)),
-  meanlog = mean(log(default_min(min, max, min_zero) + default_max(max, 10 * min_zero)) / 2),
+  meanlog = log((default_min(min, max, min_zero) + default_max(max, 10 * min_zero)) / 2),
   sdlog = abs(sd(c(default_min(min, max, min_zero, f = log), 
                    default_max(max, 10 * min_zero, f = log)))),
   mode = (default_min(min, max, min_zero) + default_max(max, 10 * min_zero)) / 2,
@@ -306,7 +308,7 @@ generate_random_values <- function(
     config$sd <- default(config$sd, sd(c(config$mean, config$max)) / 2)
   }
 
-  if (config$type == "lnorm") {
+  if (config$type == "lognorm") {
     config$meanlog <- default(config$meanlog, log((config$min + config$max) / 2))
     config$sdlog <- default(config$sdlog, sd(log((c(config$min, config$max)))))
   }

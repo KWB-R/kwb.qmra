@@ -420,8 +420,6 @@ simulate_risk <- function(config, usePoisson = TRUE, debug = TRUE, lean = FALSE)
     dplyr::group_by(
       .data$TreatmentSchemeID,
       .data$TreatmentSchemeName,
-      .data$TreatmentID, 
-      .data$TreatmentName, 
       .data$PathogenGroup, 
       .data$eventID,
       .data$repeatID
@@ -493,14 +491,14 @@ simulate_risk <- function(config, usePoisson = TRUE, debug = TRUE, lean = FALSE)
       volume_sum = sum(.data$volume_perEvent), 
       exposure_sum = sum(.data$exposure_perEvent),
       dose_sum = sum(.data$dose_perEvent),
-      infectionProb_sum = 1 - prod( 1 - .data$infectionProb_per_event),
-      illnessProb_sum = 1 - prod(1 - .data$illnessProb_per_event),
+      infectionProb_sum = -expm1(sum(log1p(-.data$infectionProb_per_event))),
+      illnessProb_sum = -expm1(sum(log1p(-.data$illnessProb_per_event))),
       dalys_sum = sum(.data$dalys_per_event)
     )
   
   stats_total <- get_risk_total_stats(tbl_risk_total)
   
-  stats_logremoval <- get_risk_logremoval_stats(tbl_risk)
+  stats_logremoval <- get_risk_logremoval_stats(treatment$events_long)
   
   list(
     input = list(
@@ -618,8 +616,8 @@ simulate_risk_lean <- function(config, usePoisson = TRUE, debug = TRUE)
       volume_sum = sum(.data$volume_perEvent), 
       exposure_sum = sum(.data$exposure_perEvent),
       dose_sum = sum(.data$dose_perEvent),
-      infectionProb_sum = 1 - prod( 1 - .data$infectionProb_per_event),
-      illnessProb_sum = 1 - prod(1 - .data$illnessProb_per_event),
+      infectionProb_sum = -expm1(sum(log1p(-.data$infectionProb_per_event))),
+      illnessProb_sum = -expm1(sum(log1p(-.data$illnessProb_per_event))),
       dalys_sum = sum(.data$dalys_per_event)
     )
   
