@@ -31,7 +31,7 @@ gather_total_risk <- function(data, lean)
       - .data$TreatmentSchemeName, 
       - .data$PathogenGroup, 
       - .data$repeatID, 
-      .data$events, 
+      - .data$events, 
       - .data$PathogenID, 
       - .data$PathogenName
     )

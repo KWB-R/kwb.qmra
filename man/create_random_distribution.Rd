@@ -20,7 +20,7 @@ create_random_distribution(
   mean = (default_min(min, max, min_zero) + default_max(max, 10 * min_zero))/2,
   sdev = abs((default_max(max, 10 * min_zero) -
     mean)/get_percentile(percent_within_minmax)),
-  meanlog = mean(log(default_min(min, max, min_zero) + default_max(max, 10 *
+  meanlog = log((default_min(min, max, min_zero) + default_max(max, 10 *
     min_zero))/2),
   sdlog = abs(sd(c(default_min(min, max, min_zero, f = log), default_max(max, 10 *
     min_zero, f = log)))),

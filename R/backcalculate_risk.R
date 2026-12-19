@@ -36,20 +36,11 @@ backcalc_infectionRisk_perDay <- function(
   exposures_daysPerYear = 1:365
 )
 {
-  infectionRisk_perDay <- vector(mode = "integer")
-  
   expLength <- length(exposures_daysPerYear)
-  
-  for (exp_ind in seq_len(expLength)) {
-    
-    infectionRisk_perDay[exp_ind] <- stats::optimise(
-      f = backcalcHelper_infectionRisk_perDay, 
-      interval = c(1E-15, 1E-02),  
-      tol =  .Machine$double.eps,
-      exposure_daysPerYear = exposures_daysPerYear[exp_ind],
-      target_infectionRisk_perYear = target_infectionRisk_perYear
-    )$minimum
-  }
+
+  infectionRisk_perDay <- -expm1(
+    log1p(-target_infectionRisk_perYear) / exposures_daysPerYear
+  )
   
   data.frame(
     target_infectionRisk_perYear = rep(target_infectionRisk_perYear, expLength), 

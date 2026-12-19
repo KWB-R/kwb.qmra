@@ -40,21 +40,15 @@ calc_infection_risk <- function(
     doseresponse_modelType(dose, ...)
   }
   
-  lowExposure <- exposure_orgPerDay < 1
-  
-  infectionRisk_perDay <- rep(NA, length(exposure_orgPerDay))
-  
-  if (any(lowExposure)) {
-    doseresponse <- doseresponseModel(dose = 1, ...)
-    infectionRisk_perDay[lowExposure] <- exposure_orgPerDay[lowExposure] * 
-      doseresponse$infectionProbability
-  } 
-  
-  if (any(! lowExposure)) { 
-    doseresponse <- doseresponseModel(dose = exposure_orgPerDay[! lowExposure], ...)
-    infectionRisk_perDay[! lowExposure] <- doseresponse$infectionProbability
-  }
-  
+  doseresponse <- doseresponseModel(dose = exposure_orgPerDay, ...)
+  infectionRisk_perDay <- doseresponse$infectionProbability
+
+  n_rows <- max(length(infectionRisk_perDay), length(exposure_daysPerYear))
+  days <- rep_len(exposure_daysPerYear, n_rows)
+  p_day <- rep_len(infectionRisk_perDay, n_rows)
+  infectionRisk_perYear <- -expm1(days * log1p(-p_day))
+  infectionRisk_perYear[days == 0] <- 0
+
   events <- data.frame(
     inflow_orgPerLitre = inflow_orgPerLitre, 
     treatment_logRemoval = treatment_logRemoval,
@@ -63,9 +57,7 @@ calc_infection_risk <- function(
     infectionProbability = doseresponse$infectionProbability,
     infectionRisk_perDay = infectionRisk_perDay, 
     exposure_daysPerYear = exposure_daysPerYear,
-    infectionRisk_perYear = 1 - prod(
-      1 - rep(infectionRisk_perDay, exposure_daysPerYear)
-    )
+    infectionRisk_perYear = infectionRisk_perYear
   )
   
   list(
@@ -117,8 +109,8 @@ calc_health_risk <- function(
     
   } else {
     
-    illnessRisk_perYear <- target_dalyPerYearPerPerson * fraction_population * 
-      diseaseBurden_dalyPerCase / target_dalyPerYearPerPerson 
+    illnessRisk_perYear <- target_dalyPerYearPerPerson / 
+      (diseaseBurden_dalyPerCase * fraction_population)
     
     data.frame(
       infectionRisk_perYear = illnessRisk_perYear / infection_to_illness, 
